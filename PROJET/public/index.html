@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostel Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="ledger-spine">
+    <div class="spine-brand">
+      <span class="spine-mark">H</span>
+      <div>
+        <h1>Hostel Register</h1>
+        <p>Residence &amp; welfare desk</p>
+      </div>
+    </div>
+
+    <nav class="spine-nav">
+      <button class="nav-tab is-active" data-view="dashboard"><span class="tab-num">01</span>Dashboard</button>
+      <button class="nav-tab" data-view="students"><span class="tab-num">02</span>Students</button>
+      <button class="nav-tab" data-view="rooms"><span class="tab-num">03</span>Rooms</button>
+      <button class="nav-tab" data-view="allocations"><span class="tab-num">04</span>Allocations</button>
+      <button class="nav-tab" data-view="fees"><span class="tab-num">05</span>Fees</button>
+      <button class="nav-tab" data-view="complaints"><span class="tab-num">06</span>Complaints</button>
+    </nav>
+
+    <div class="spine-status" id="conn-status">
+      <span class="dot"></span> Checking database…
+    </div>
+  </aside>
+
+  <main class="desk">
+
+    <!-- DASHBOARD -->
+    <section class="view is-active" id="view-dashboard">
+      <header class="desk-header">
+        <h2>Today's occupancy</h2>
+        <p>A live snapshot pulled straight from the database.</p>
+      </header>
+      <div class="stat-row" id="stat-row"><!-- filled by JS --></div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="view" id="view-students">
+      <header class="desk-header">
+        <h2>Students</h2>
+        <p>Everyone currently registered in the hostel system.</p>
+      </header>
+
+      <form class="card-form" id="form-student">
+        <input name="reg_no" placeholder="Reg. number" required>
+        <input name="full_name" placeholder="Full name" required>
+        <select name="gender"><option value="male">Male</option><option value="female">Female</option></select>
+        <input name="course" placeholder="Course">
+        <input name="year_of_study" type="number" placeholder="Year" min="1" max="7">
+        <input name="phone" placeholder="Phone">
+        <input name="guardian_phone" placeholder="Guardian phone">
+        <button type="submit">Add student</button>
+      </form>
+
+      <table class="ledger-table" id="table-students">
+        <thead><tr><th>Reg. no</th><th>Name</th><th>Course</th><th>Year</th><th>Phone</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- ROOMS -->
+    <section class="view" id="view-rooms">
+      <header class="desk-header">
+        <h2>Rooms</h2>
+        <p>Each tag shows bed occupancy at a glance — filled dot means taken.</p>
+      </header>
+
+      <form class="card-form" id="form-room">
+        <select name="hostel_id" id="hostel-select"></select>
+        <input name="room_no" placeholder="Room no." required>
+        <input name="floor" type="number" placeholder="Floor">
+        <input name="capacity" type="number" placeholder="Capacity" value="2" min="1">
+        <select name="room_type"><option value="shared">Shared</option><option value="single">Single</option><option value="dorm">Dorm</option></select>
+        <button type="submit">Add room</button>
+      </form>
+
+      <div class="key-tag-grid" id="rooms-grid"></div>
+    </section>
+
+    <!-- ALLOCATIONS -->
+    <section class="view" id="view-allocations">
+      <header class="desk-header">
+        <h2>Allocations</h2>
+        <p>Assign a student to a bed, or mark a bed vacated.</p>
+      </header>
+
+      <form class="card-form" id="form-allocation">
+        <select name="student_id" id="alloc-student-select"></select>
+        <select name="room_id" id="alloc-room-select"></select>
+        <input name="bed_no" type="number" placeholder="Bed no." min="1" required>
+        <button type="submit">Allocate bed</button>
+      </form>
+
+      <table class="ledger-table" id="table-allocations">
+        <thead><tr><th>Student</th><th>Hostel</th><th>Room</th><th>Bed</th><th>Since</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- FEES -->
+    <section class="view" id="view-fees">
+      <header class="desk-header">
+        <h2>Hostel fees</h2>
+        <p>Invoices and payments received per student.</p>
+      </header>
+
+      <form class="card-form" id="form-fee">
+        <select name="student_id" id="fee-student-select"></select>
+        <input name="term" placeholder="Term, e.g. 2026 Term 1" required>
+        <input name="amount" type="number" step="0.01" placeholder="Amount" required>
+        <input name="due_date" type="date" required>
+        <button type="submit">Create invoice</button>
+      </form>
+
+      <table class="ledger-table" id="table-fees">
+        <thead><tr><th>Student</th><th>Term</th><th>Amount</th><th>Paid</th><th>Due</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- COMPLAINTS -->
+    <section class="view" id="view-complaints">
+      <header class="desk-header">
+        <h2>Maintenance &amp; complaints</h2>
+        <p>Issues raised by residents, tracked to resolution.</p>
+      </header>
+
+      <form class="card-form" id="form-complaint">
+        <select name="student_id" id="complaint-student-select"></select>
+        <select name="room_id" id="complaint-room-select"></select>
+        <select name="category">
+          <option>Plumbing</option><option>Electrical</option><option>Cleaning</option><option>Noise</option><option>Other</option>
+        </select>
+        <input name="description" placeholder="Describe the issue" required>
+        <button type="submit">File complaint</button>
+      </form>
+
+      <table class="ledger-table" id="table-complaints">
+        <thead><tr><th>Student</th><th>Room</th><th>Category</th><th>Description</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
